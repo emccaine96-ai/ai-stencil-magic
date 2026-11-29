@@ -15,9 +15,10 @@
  * The stencil layer has no `src` (its pixels live in RetouchCanvas), so its
  * thumbnail comes from the `stencilThumb` prop.
  */
-import { Eye, EyeOff, Lock, Plus } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Plus } from "lucide-react";
 import type { TattooLayer, TattooStack } from "@/lib/retouch/layer-state";
 import { MAX_LAYERS } from "@/lib/retouch/layer-state";
+import { TONE_COLORS, TONE_LABELS, type ToneBand } from "@/lib/retouch/tone-boundary";
 
 export interface LayerFilmstripProps {
   stack: TattooStack;
@@ -26,6 +27,12 @@ export interface LayerFilmstripProps {
   onSelect: (id: string) => void;
   onToggleVisible: (id: string) => void;
   onAdd: () => void;
+  /**
+   * Contour Tone Boundary Mapping. All optional, so a caller that does not offer the option renders exactly as before.
+   * `toneGuide` is "off", "building" while the guide is computed, or "on" with the tones that actually got lines.
+   */
+  toneGuide?: { state: "off" | "building" | "on"; tones: ToneBand[]; error: string | null; available: boolean };
+  onToggleToneGuide?: () => void;
 }
 
 const KIND_LABEL: Record<TattooLayer["kind"], string> = {
@@ -34,7 +41,7 @@ const KIND_LABEL: Record<TattooLayer["kind"], string> = {
   guide: "Guide",
 };
 
-export function LayerFilmstrip({ stack, stencilThumb, onSelect, onToggleVisible, onAdd }: LayerFilmstripProps) {
+export function LayerFilmstrip({ stack, stencilThumb, onSelect, onToggleVisible, onAdd, toneGuide, onToggleToneGuide }: LayerFilmstripProps) {
   const full = stack.layers.length >= MAX_LAYERS;
   return (
     <div className="absolute left-1/2 -translate-x-1/2 bottom-[132px] w-[min(480px,94vw)] rounded-2xl bg-black/75 backdrop-blur px-2 py-2">
@@ -89,6 +96,57 @@ export function LayerFilmstrip({ stack, stencilThumb, onSelect, onToggleVisible,
           </button>
         </div>
       </div>
+      {toneGuide && onToggleToneGuide ? (
+        <div className="mt-2 border-t border-white/10 pt-2">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={toneGuide.state === "on"}
+            aria-label="Contour tone boundary mapping"
+            disabled={!toneGuide.available || toneGuide.state === "building"}
+            onClick={onToggleToneGuide}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-left text-white/90 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            <span className="min-w-0">
+              <span className="block text-xs font-semibold">Contour tone boundary mapping</span>
+              <span className="block text-[10px] leading-snug text-white/60">
+                {toneGuide.available
+                  ? "Broken lines around the shaded areas of your photo. Your stencil is not changed."
+                  : "Needs the original photo. Open a stencil you just generated."}
+              </span>
+            </span>
+            {toneGuide.state === "building" ? (
+              <Loader2 size={16} className="shrink-0 animate-spin text-white/70" />
+            ) : (
+              <span
+                aria-hidden
+                className={`relative h-5 w-9 shrink-0 rounded-full transition ${toneGuide.state === "on" ? "bg-gradient-primary" : "bg-white/20"}`}
+              >
+                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${toneGuide.state === "on" ? "left-[18px]" : "left-0.5"}`} />
+              </span>
+            )}
+          </button>
+          {toneGuide.error ? <p className="px-2 pt-1 text-[10px] text-red-300">{toneGuide.error}</p> : null}
+          {toneGuide.state === "on" ? (
+            toneGuide.tones.length ? (
+              <ul className="flex flex-wrap gap-x-3 gap-y-1 px-2 pt-1.5" aria-label="Guide key">
+                {toneGuide.tones.map((t) => (
+                  <li key={t} className="flex items-center gap-1.5 text-[10px] text-white/80">
+                    <span
+                      aria-hidden
+                      className="inline-block h-0 w-4 border-t-2 border-dashed"
+                      style={{ borderColor: `rgb(${TONE_COLORS[t].join(",")})` }}
+                    />
+                    {TONE_LABELS[t]}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-2 pt-1 text-[10px] text-white/60">No distinct shaded areas found in this photo, so no lines were drawn.</p>
+            )
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

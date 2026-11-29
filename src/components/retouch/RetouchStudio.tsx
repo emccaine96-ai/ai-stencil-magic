@@ -37,6 +37,7 @@ import { ExportSheet } from "./ExportSheet";
 import { LayerFilmstrip } from "./LayerFilmstrip";
 import { LayerAdjustPanel } from "./LayerAdjustPanel";
 import { TattooStage } from "./TattooStage";
+import { buildToneBoundaryLayer, type ToneBoundaryLayer } from "@/lib/retouch/tone-boundary-browser";
 import {
   addImageLayer,
   createStack,
@@ -98,6 +99,12 @@ export function RetouchStudio() {
   const [inkHex, setInkHex] = useState(DEFAULT_INK);
   const [curveNodes, setCurveNodes] = useState<CurveNode[]>(CURVE_PRESETS.standard);
   const [showCompare, setShowCompare] = useState(false);
+  // Contour Tone Boundary Mapping: a separate coloured guide drawn over the stencil, never into it.
+  const [toneGuide, setToneGuide] = useState<{ state: "off" | "building" | "on"; layer: ToneBoundaryLayer | null; error: string | null }>({
+    state: "off",
+    layer: null,
+    error: null,
+  });
 
   const refreshHistoryButtons = useCallback(() => {
     setCanUndo(!!canvasRef.current?.canUndo());
@@ -188,6 +195,57 @@ export function RetouchStudio() {
     },
     [],
   );
+
+  // The guide is computed from the photo and registered to THIS stencil. If either changes, drop it so it can never be misaligned.
+  const toneGuideKey = `${payload?.photo ?? ""}|${payload?.stencil ?? ""}`;
+  const toneGuideKeyRef = useRef(toneGuideKey);
+  const toneGuideUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (toneGuideKeyRef.current === toneGuideKey) return;
+    toneGuideKeyRef.current = toneGuideKey;
+    if (toneGuideUrlRef.current) URL.revokeObjectURL(toneGuideUrlRef.current);
+    toneGuideUrlRef.current = null;
+    setToneGuide({ state: "off", layer: null, error: null });
+  }, [toneGuideKey]);
+  useEffect(
+    () => () => {
+      if (toneGuideUrlRef.current) URL.revokeObjectURL(toneGuideUrlRef.current);
+      toneGuideUrlRef.current = null;
+    },
+    [],
+  );
+
+  async function toggleToneGuide() {
+    if (toneGuide.state === "building") return;
+    if (toneGuide.state === "on") {
+      // Off hides it but keeps the computed layer, so turning it back on is instant.
+      setToneGuide((cur) => ({ ...cur, state: "off", error: null }));
+      return;
+    }
+    if (toneGuide.layer) {
+      setToneGuide((cur) => ({ ...cur, state: "on", error: null }));
+      return;
+    }
+    if (!payload?.photo || !stack) {
+      setToneGuide({ state: "off", layer: null, error: "This needs the original photo, which isn't available for this stencil." });
+      return;
+    }
+    const keyAtStart = toneGuideKeyRef.current;
+    setToneGuide({ state: "building", layer: null, error: null });
+    try {
+      // Let the "building" state paint before the CPU-heavy pass starts.
+      await new Promise((r) => setTimeout(r, 30));
+      const layer = await buildToneBoundaryLayer(payload.photo, stack.artboard.width, stack.artboard.height);
+      if (toneGuideKeyRef.current !== keyAtStart) {
+        URL.revokeObjectURL(layer.url); // the stencil changed while we were working
+        return;
+      }
+      toneGuideUrlRef.current = layer.url;
+      setToneGuide({ state: "on", layer, error: null });
+    } catch (e) {
+      setToneGuide({ state: "off", layer: null, error: e instanceof Error ? e.message : "Could not build the guide." });
+    }
+  }
 
   /** Decode a picked image, downscale to REFERENCE_MAX_EDGE, and add it as a reference layer. */
   async function addReferenceFromFile(file: File) {
@@ -280,12 +338,24 @@ export function RetouchStudio() {
             displayWidth={stageWidth}
             fill={!inTattoo}
             overlay={
-              inTattoo && showCompare && payload?.stencil ? (
-                <img
-                  src={payload.stencil}
-                  alt="Original stencil"
-                  className="absolute inset-0 h-full w-full object-fill pointer-events-none"
-                />
+              inTattoo ? (
+                <>
+                  {toneGuide.state === "on" && toneGuide.layer ? (
+                    <img
+                      src={toneGuide.layer.url}
+                      alt="Contour tone boundary guide"
+                      className="absolute inset-0 h-full w-full object-fill pointer-events-none"
+                      data-testid="tone-guide-overlay"
+                    />
+                  ) : null}
+                  {showCompare && payload?.stencil ? (
+                    <img
+                      src={payload.stencil}
+                      alt="Original stencil"
+                      className="absolute inset-0 h-full w-full object-fill pointer-events-none"
+                    />
+                  ) : null}
+                </>
               ) : null
             }
           >
@@ -418,6 +488,8 @@ export function RetouchStudio() {
               if (l) setStack((cur) => (cur ? setVisible(cur, id, !l.visible) : cur));
             }}
             onAdd={() => fileInputRef.current?.click()}
+            toneGuide={{ state: toneGuide.state, tones: toneGuide.layer?.tones ?? [], error: toneGuide.error, available: !!payload?.photo }}
+            onToggleToneGuide={() => void toggleToneGuide()}
           />
         ) : null}
         <input
