@@ -88,33 +88,34 @@ type Provider = "openrouter" | "gemini" | "classical" | "hybrid" | "hectograph";
 const STYLE_PROMPTS: Record<Style, string> = {
   hatching: [
     "PEN-AND-INK HATCHING / CROSSHATCHING in the manner of a master engraver. Visible line strokes only: NEVER dots, stipple, scribble, wash or solid fill.",
-    "CONTOURS: a clean, confident, continuous outline for the silhouette and key interior edges (eyes, lids, lips, nostrils, hair or fur clumps, folds). Line weight swells on the shadow side and thins to nothing on the lit side.",
-    "HATCH FIELDS: shade each surface plane with its own set of parallel strokes that FOLLOW THE FORM, wrapping across cheeks, along the jaw and brow, around the muzzle or trunk, along muscle, fabric folds and petal curvature. Inside one plane keep one direction with a gentle curve; change direction between planes. Strokes are hand-drawn: varied in length, tapered at both ends, evenly spaced but never ruler-perfect.",
-    "TONE BY SPACING: highlights = no marks at all (white paper). Light tones = single sparse strokes about 6-8 line-widths apart. Midtones = one direction, about 3-4 line-widths apart. Shadows = add a second crossing direction (30-60 degrees from the first), about 2-3 line-widths apart. Only the deepest cores get a third direction or tightly packed strokes, and paper must still show between strokes.",
+    "CONTOURS: a clean, confident, continuous outline for the silhouette and key interior edges (eyes, lids, lips, nostrils, hair or fur clumps, feather edges, folds). Line weight swells on the shadow side and thins to nothing on the lit side.",
+    "HATCH FIELDS: shade each surface plane with its own set of parallel strokes that FOLLOW THE FORM, wrapping across cheeks, along the jaw and brow, around the muzzle, along muscle, fabric folds, petal curvature and feather flow. Inside one plane keep one direction with a gentle curve; change direction between planes. Strokes are hand-drawn: varied in length, tapered at both ends, evenly spaced but never ruler-perfect. In hair, beard, fur and feathers the strokes ARE the strands and barbs, so follow their growth direction exactly.",
+    "TONE BY SPACING: highlights = no marks (white paper). Light tones = single sparse strokes about 5-7 line-widths apart (lit cheeks, forehead, fur and feather faces still get these). Midtones = one direction, about 3-4 line-widths apart. Dark mids = add a second crossing direction (30-60 degrees from the first), about 2.5-3 apart. Deepest cores = a third direction or the tightest packing, about 2 apart, and paper must still show between strokes.",
     "NO MECHANICAL LATTICE: never use a fixed 45/135 degree grid, never repeat one pattern across unrelated areas, avoid moire.",
-    "TRANSITIONS: tone melts into white gradually. Strokes widen their spacing, get shorter and thinner, and end in a taper, like a soft gradient. Never draw a line, outline or hard edge where light and shadow meet, and never add lines that are not real edges or form in the photo. Strokes stop just short of the contour on the lit rim so edges stay bright.",
+    "TRANSITIONS: tone melts into white gradually. Strokes widen their spacing, get shorter and thinner, and end in a taper. Never draw a line or hard edge where light and shadow meet, and never add lines that are not real edges or form in the photo. Strokes stop just short of the contour on the lit rim so edges stay bright.",
   ].join("\n"),
   solid: [
     "BOLD CLEAN LINE WORK ONLY: no hatching, no stipple, no tonal shading, no fills (except tiny accents: pupils, nostril holes, lash roots, deepest creases).",
-    "Closed, continuous, confident contours around every shape, plus interior form lines for the key structure (eye, lids, lips, nose planes, hair or fur clumps, folds, wrinkles, petal veins).",
-    "Express depth ONLY with VARIABLE LINE WEIGHT like a brush-pen tattoo outline: heaviest where a form turns into shadow or overlaps another, medium on the silhouette, thin for fine detail, tapering at line ends. Highlights = no line at all (lost edges are welcome on the lit side so the form breathes).",
-    "Simplify tiny texture into a few meaningful lines. Lines are smooth: no jitter, no sketchy double lines, no gaps at joins. Hair, fur, beard and fabric = flowing strand or clump outlines, never scribbles. At a lower detail level draw fewer interior lines; at a higher level add more interior form lines, still with no shading.",
+    "Closed, continuous, confident contours around every shape, plus a RICH set of interior form lines: eye and lid structure, lips, nose planes, every wrinkle and crease, each hair or fur clump with the individual strands inside it, every feather with its shaft and barb lines, scales, petal veins, fabric folds.",
+    "Express depth ONLY with VARIABLE LINE WEIGHT and LINE DENSITY, like a brush-pen tattoo outline: heaviest where a form turns into shadow or overlaps another, medium on the silhouette, thin for fine detail, tapering at line ends. Shadowed areas get MORE interior lines packed closer together, lit areas fewer. Highlights = no line at all (lost edges are welcome on the lit side so the form breathes).",
+    "Do not simplify the structure: capture small detail as many separate fine lines, never as shading or fills. Lines are smooth: no jitter, no sketchy double lines, no gaps at joins. Hair, fur, beard and feathers = flowing strand lines grouped in locks, never scribbles. At a lower detail level draw fewer interior lines; at a higher level add more.",
   ].join("\n"),
   dotwork: [
     "REAL HAND-STIPPLED DOTWORK (pointillism), the way a tattooer builds tone with single needle taps: tone is made by DOT SPACING, never by lines.",
-    "DOTS: every dot is a small, perfectly ROUND, solid, crisp-edged circle of nearly identical size, about 0.4-0.6% of the image width (shadows may use dots up to 1.5x larger). NEVER dust, grain, noise, pixel specks, dithering or halftone screens, hairy fragments or smudged blobs.",
-    "PLACEMENT: random yet evenly distributed, like natural blue noise. No rows, diagonals, grid patterns, clumps, holes, chains of dots or moire. Dots do not touch each other except in the very darkest accents, where they may crowd to near-solid but still show specks of paper.",
-    "TONE BY DENSITY: highlights = no dots (pure white). Light = widely scattered, about 6-8 dot-diameters apart. Mid-light = 4-5. Midtones = 2.5-3. Dark mids = 1.5-2. Shadows = dots almost touching (about 1.1-1.3 apart). Density follows the 3D form: densest in the turning shadow of cheeks, jaw, eye sockets, under brows, nose and lips, under folds, and thinning smoothly toward the light with a feathered, scattered fall-off, never an abrupt band or hard edge. Skin and fur texture = a few randomly scattered dots.",
-    "CONTOURS: thin, clean, continuous lines (about 0.25-0.35% of the width) only on sharp edges and key features (silhouette, eyes, lids, lips, nostrils). Soft form edges are left to dot density alone. No hatching, no crosshatching, no lines used for shading: this is contour line plus dot shading, never pure dots.",
+    "DOTS: every dot is a small, perfectly ROUND, solid, crisp-edged circle of nearly identical size, about 0.3-0.45% of the image width (shadows may use dots up to 1.5x larger). NEVER dust, grain, noise, pixel specks, dithering or halftone screens, hairy fragments or smudged blobs.",
+    "PLACEMENT: random yet evenly distributed, like natural blue noise. No rows, diagonals, grid patterns, clumps, chains of dots or moire. Dots do not touch each other except in the very darkest accents, where they may crowd to near-solid but still show specks of paper.",
+    "TONE BY DENSITY: highlights = no dots (pure white). Light = widely scattered, about 6-8 dot-diameters apart. Mid-light = 4-5. Midtones = 2.5-3. Dark mids = 1.5-2. Shadows = dots almost touching (about 1.1-1.3 apart). Density follows the 3D form: densest in the turning shadow of cheeks, jaw, eye sockets, under brows, nose, lips and folds, and thinning smoothly toward the light with a feathered fall-off, never an abrupt band or hard edge. Every area that is not a highlight gets dots; skin and fur texture = scattered dots.",
+    "CONTOURS AND STRUCTURE: thin, clean, continuous lines (about 0.25-0.35% of the width) on sharp edges, key features (silhouette, eyes, lids, lips, nostrils) and the main strand, lock and feather structure, so hair, beard and feathers keep their shapes. Soft form edges are left to dot density alone. No hatching, no crosshatching, no lines used for shading: this is contour line plus dot shading, never pure dots.",
   ].join("\n"),
   hybrid: [
     "HYBRID tattoo stencil: three techniques, each in its own tonal zone, handing over seamlessly. All three must be clearly visible in the same image.",
-    "1) CONTOUR LINES everywhere: clean, confident, continuous lines for the silhouette and key features (eyes, lids, lips, nostrils, hair or fur clumps, folds), using the line-weight hierarchy above.",
-    "2) FORM-FOLLOWING HATCHING in the dark mids and shadows only: tapered pen strokes that follow the surface curvature; sparse parallel strokes at the edge of a shadow, a second crossing direction only in the deep core; hand-drawn, never a ruler-perfect or fixed 45/135 degree grid.",
-    "3) REAL STIPPLE in the light mids and soft transitions: small, round, crisp, equal-size dots (about 0.4-0.6% of the image width), random yet evenly spaced like blue noise (no rows, grids or clumps; never dust or pixel noise), their density falling smoothly from the edge of the hatching to pure white paper.",
-    "HAND-OVER: deepest cores = crossing hatching. Shadow edge = hatch strokes shortening, thinning and tapering, then dissolving into stipple that thins to nothing. Light areas = sparse stipple or nothing. Highlights = pure white. No hard line or edge where tone steps from hatching to dots or from shadow to light, and dots never overlap hatch strokes.",
+    "1) CONTOUR LINES everywhere: clean, confident, continuous lines for the silhouette and key features (eyes, lids, lips, nostrils, hair or fur clumps, feather edges, folds), using the line-weight hierarchy above. In hair, beard, fur and feathers they also draw the individual strands and barbs.",
+    "2) FORM-FOLLOWING HATCHING in the dark mids and shadows: tapered pen strokes that follow the surface curvature; sparse parallel strokes at the edge of a shadow, a second crossing direction only in the deep core; hand-drawn, never a ruler-perfect or fixed 45/135 degree grid.",
+    "3) REAL STIPPLE in the light mids and soft transitions: small, round, crisp, equal-size dots (about 0.3-0.45% of the image width), random yet evenly spaced like blue noise (no rows, grids or clumps; never dust or pixel noise), their density falling smoothly from the edge of the hatching to pure white paper.",
+    "HAND-OVER: deepest cores = crossing hatching. Shadow edge = hatch strokes shortening, thinning and tapering, then dissolving into stipple that thins to nothing. Light areas = sparse stipple. Highlights = pure white. No hard line or edge where tone steps from hatching to dots or from shadow to light, and dots never overlap hatch strokes.",
   ].join("\n"),
 };
+
 
 async function fileToDataUrl(file: File): Promise<string> {
   return new Promise((res, rej) => {
@@ -1488,46 +1489,46 @@ function CreatePage() {
 }
 
 function buildPrompt(o: { style: Style; intensity: number; customPrompt?: string }) {
-  // v2 (Nov 2026): this base is style-neutral (fidelity, ink, line weight, print rules). ALL technique wording lives in
-  // STYLE_PROMPTS so a style can never be contradicted by another style's rules (the old base forced hatch geometry on every style).
+  // v3 (Nov 2026): style-neutral base (fidelity, tone match, ink, line weight, dense-area and detail rules, print rules). ALL technique
+  // wording lives in STYLE_PROMPTS so a style can never be contradicted by another style's rules.
   const pct = Math.round(o.intensity * 100);
   const level =
     o.intensity < 0.34
-      ? "LIGHT: only the clear shadows and key edges are marked; most of the subject stays white paper."
+      ? "LIGHT: mark only the deepest shadows and key edges (about the darkest quarter of the tones); everything else stays white paper."
       : o.intensity < 0.67
-        ? "MEDIUM: shadows and midtones are marked; lights and highlights stay white."
-        : "RICH: full tonal range with deep, dense shadows, while every highlight stays white and every mark stays separate.";
+        ? "MEDIUM: mark the midtones and everything darker (about the darkest half of the tones), plus the fine detail of hair, feathers and skin."
+        : "RICH: mark every tone except true highlights: light tones lightly, midtones medium, shadows deep and dense but never blotted; every mark stays separate.";
   const base = [
-    "TASK: Trace the supplied photo into a professional tattoo STENCIL (transfer line art). This is TRACING, not redrawing: treat the photo as a light-table underlay and put every mark exactly on top of what the photo shows.",
+    "TASK: Trace the supplied photo into a professional tattoo STENCIL (transfer line art). This is TRACING, not redrawing: treat the photo as a light-table underlay and put every mark exactly on top of what the photo shows. DETAIL IS THE PRIORITY: reproduce every small structure the photo contains (individual hair strands, feather barbs, wrinkles, pores, lashes, scales, fabric folds). A simplified, sparse or 'cleaned-up' result is a failure.",
     "",
     "FIDELITY - NON-NEGOTIABLE (the result will be checked by overlaying it on the photo):",
-    "- Same subject, pose, camera angle, head tilt, gaze direction and expression. Never re-pose, rotate, mirror, flip, straighten, smile, frown, beautify, age or idealise anything.",
-    "- Same framing and crop: keep the subject at the same size and position, let it run off the canvas edges wherever the photo does, and do not zoom out, shrink, re-centre or complete cut-off parts. Keep the photo's aspect ratio and orientation.",
-    "- Every feature stays exactly where the photo has it (eyes, brows, nose, mouth, teeth, ears, wrinkles, scars, freckles, moles, hair parting and strand flow, jewelry, clothing folds, petals, feathers, scales, tusks, paws). Same count, proportions and asymmetries. Do not invent, remove, add or 'fix' anything, and keep the light coming from the same direction so shadows fall on the same side.",
-    "- Where the photo is unclear, copy what is visible; never substitute a generic face, animal or object. Likeness to THIS photo outranks style and prettiness. If the photo is itself a drawing, painting or render, trace that artwork faithfully instead of reinterpreting it.",
-    "- Draw the subject only. Background = pure white: no scenery, backdrop, ground shadow, frame or border.",
+    "- Same subject, pose, camera angle, head tilt, gaze and expression. Never re-pose, rotate, mirror, straighten, smile, beautify, age or idealise anything.",
+    "- Same framing and crop: same subject size and position, running off the canvas edges wherever the photo does; do not zoom out, re-centre or complete cut-off parts. Keep the photo's aspect ratio.",
+    "- Every feature stays exactly where the photo has it, with the same count, proportions and asymmetries. Do not invent, remove or 'fix' anything. Keep the light from the same direction so shadows fall on the same side.",
+    "- Where the photo is unclear, copy what is visible; never substitute a generic face, animal or object. If the photo is itself a drawing, painting or render, trace that artwork faithfully.",
+    "- Draw the subject only. Background = pure white. A frame, border, mat, rounded-corner edge, vignette or scenery in the photo is NOT part of the subject: never draw it.",
     "",
-    "INK: ONE flat color only, exactly #A855F7 (neon purple), 100% opaque, on pure white #FFFFFF. No black, gray, lighter tints, gradients, transparency, glow, blur, grain or paper texture. Tone is made ONLY by the density, spacing and weight of marks, never by lighter color. Every mark must be razor sharp with clean edges, because the result is thresholded and thermal-printed and faint or soft marks are lost.",
+    "TONE MATCH (this decides quality): read the photo as five tones and give each its own ink density. Highlights = bare white paper. Light tones = sparse fine marks. Midtones = medium marks. Dark mids = dense marks with thin paper gaps. Deepest shadows = the densest marks, still built from separate strokes or dots. EVERY area that is not a true highlight must carry marks in proportion to its darkness: an area that is mid-gray in the photo is never left empty and never filled solid. Check the areas that are often forgotten: face planes, cheeks, forehead, neck, fur, feather interiors, fabric.",
     "",
-    "LINE-WEIGHT HIERARCHY (judge by the image size, not by pixels):",
-    "- Primary contour (silhouette, eyelids, lips, nostrils, main form edges): confident medium weight, about 0.35-0.5% of the image width, tapering at the ends.",
-    "- Interior detail (wrinkles, hair strands, fold lines): fine, about 0.2-0.3% of the width.",
-    "- Shading marks: finest, about 0.15-0.25% of the width.",
-    "- Accents only (pupils, nostril holes, lash roots, deepest creases): up to about 0.7% of the width.",
-    "- Nothing thinner than 0.15% of the width (it will not print). No stray specks, dust or fragments.",
+    "INK: ONE flat color only, exactly #A855F7 (neon purple), 100% opaque, on pure white #FFFFFF. No black, gray, lighter tints, gradients, transparency, glow, blur, grain or paper texture. Tone is made ONLY by the density, spacing and weight of marks. Every mark is razor sharp with clean edges, because the result is thresholded and thermal-printed and faint or soft marks are lost.",
     "",
-    "SUBJECT HANDLING:",
-    "- Faces: the eyes are the focal point. Draw the iris ring and pupil, leave the catchlight as white paper, make the upper lid line heavier than the lower, lashes as a few tapered flicks. Lips: a parting line plus a few form lines. Nose: its shadow side and nostril, never an outline all the way round. Pores and freckles only as sparse marks.",
-    "- Hair, fur, beard: grouped strands that follow the growth direction in flowing, tapered bundles with white gaps between them; never a solid mass.",
-    "- Wrinkled skin, scales, bark, petals, fabric: draw the creases as contour lines, then mark the shadow side of each form. Do not outline every highlight.",
+    "LINE WEIGHT (relative to the image width): primary contour about 0.35-0.5%, tapering at the ends; interior detail (wrinkles, strands, barbs, folds) about 0.2-0.3%; shading marks about 0.18-0.25%; accents only (pupils, nostril holes, lash roots, deepest creases) up to about 0.7%. Nothing thinner than 0.15%. No stray specks, dust or fragments.",
     "",
-    "PRINT READINESS (hectograph / thermal stencil paper, then transfer to skin): edges are continuous unbroken lines; separate marks keep a clear white gap of at least 1.5x the mark width so neighbours never merge or blot; no tiny closed holes or slivers; no large solid black fills; leave a little white margin around the subject.",
+    "DENSE AREAS MUST STAY READABLE: in the darkest areas use tight but SEPARATE strokes or dots with a thin white gap between neighbours so the print never blots. Prefer slightly fewer, slightly bolder marks over many hairlines that would merge. Keep thin white highlight strokes that trace strands, feather edges and form turns inside dark masses. Never leave a flat solid patch wider than about 1.5% of the image width, except pupils and tiny accents.",
+    "",
+    "FINE DETAIL BY SUBJECT:",
+    "- Faces: the eyes are the focal point: iris ring with radial texture, pupil, catchlight left as white paper, heavier upper lid, lashes as tapered flicks, tear duct, lower-lid and eye-bag lines. Shade under the brow, along the nose, around the nostrils, under the lip, cheekbones, jaw and neck. Draw every visible wrinkle, crease, scar, mole and freckle in its true position as small separate marks. Nose: its shadow side and nostril, never a full outline.",
+    "- Hair, beard, moustache, fur, mane: draw INDIVIDUAL tapered strands that follow the growth direction, grouped into locks. Fill the WHOLE mass with strands (never leave a beard or mane as a few outlines): densest and darkest on the shadow side, at the roots and in the under-layers, sparser and thinner toward the light, with white gaps between locks, overlapping locks, and a few loose flyaway strands at the edges.",
+    "- Feathers: every feather gets a shaft, fine parallel barb lines angled off it, a serrated or notched edge, and a shadow under each overlapping feather. Down and neck feathers = short curved strokes in flowing layers. Beak, talons, bare skin: contour plus fine texture marks.",
+    "- Skin, scales, bark, petals, fabric: draw creases as contour lines, then mark the shadow side of each form with the style technique below. Do not outline every highlight.",
+    "",
+    "PRINT READINESS (thermal stencil paper, then transfer to skin): edges are continuous unbroken lines; neighbouring marks keep a clear white gap so they never merge; no tiny closed holes or slivers; leave a little white margin around the subject.",
     "",
     `STYLE: ${o.style.toUpperCase()}`,
     STYLE_PROMPTS[o.style],
     "",
     `Detail / shading level: ${pct}% (${level})`,
-    "Output exactly ONE image. No text, letters, numbers, watermark, signature, caption, color swatch, border or frame.",
+    "Output exactly ONE image at the highest resolution you can render, in the photo's aspect ratio. No text, letters, numbers, watermark, signature, caption, color swatch, border or frame.",
   ].join("\n");
   const extra = o.customPrompt?.trim();
   if (!extra) return base;

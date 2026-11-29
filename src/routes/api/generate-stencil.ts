@@ -10,7 +10,7 @@ type Body = {
   model?: string; // client-supplied model override for OpenRouter
 };
 
-const MAX_PROMPT_CHARS = 8000;
+const MAX_PROMPT_CHARS = 12000;
 const MAX_IMAGE_B64_CHARS = 14_000_000; // ~10 MB decoded per image
 const MAX_IMAGES = 3;
 // Primary image plus all extra images, with room for the prompt and JSON metadata.
